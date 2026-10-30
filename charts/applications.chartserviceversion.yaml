@@ -42,6 +42,7 @@ spec:
   #                for charts that have been renamed. Optional.
   applications:
     - name: sock-shop
+      resourceKinds: [deployment, service, pod, configmap]
       displayName: Sock Shop
       description: "Weaveworks Sock Shop — a cloud-native microservices demo with 13 services including carts, catalogue, orders, payment, shipping, user, queue-master, front-end, and supporting databases."
       version: "1.0.0"
@@ -75,6 +76,7 @@ spec:
         - name: user-db
           description: "User database (MongoDB)"
     - name: bookinfo
+      resourceKinds: [deployment, service, pod, configmap]
       displayName: Bookinfo
       description: "Istio's Bookinfo sample — a book-review microservices demo with details, ratings, and three reviews versions (v1/v2/v3) fronted by productpage. Vendored from istio/istio (the tag ITBench pins for its SRE scenarios), deployed without the Istio service mesh layer."
       version: "1.30.2"
@@ -97,6 +99,7 @@ spec:
         - name: productpage
           description: "Web frontend aggregating details, reviews, and ratings"
     - name: otel-demo
+      resourceKinds: [deployment, statefulset, service, pod, configmap]
       displayName: OpenTelemetry Demo (Astronomy Shop)
       description: "The OpenTelemetry Demo — a ~20-service polyglot e-commerce microservices demo, wrapping the official upstream Helm chart at the version ITBench pins for its SRE scenarios."
       version: "0.40.9"
