@@ -26,10 +26,13 @@ FROM ${ALPINE_IMAGE}
 
 # Install helm and kubectl
 RUN apk add --no-cache curl bash ca-certificates && \
-    curl -fsSL https://get.helm.sh/helm-v3.14.0-linux-amd64.tar.gz | tar -xzv && \
+    curl -fsSL --retry 3 --retry-all-errors --connect-timeout 15 --max-time 180 \
+        https://get.helm.sh/helm-v3.14.0-linux-amd64.tar.gz -o /tmp/helm.tar.gz && \
+    tar -xzf /tmp/helm.tar.gz && \
     mv linux-amd64/helm /usr/local/bin/helm && \
-    rm -rf linux-amd64 && \
-    curl -fsSL "https://dl.k8s.io/release/v1.29.0/bin/linux/amd64/kubectl" -o /usr/local/bin/kubectl && \
+    rm -rf linux-amd64 /tmp/helm.tar.gz && \
+    curl -fsSL --retry 3 --retry-all-errors --connect-timeout 15 --max-time 180 \
+        "https://dl.k8s.io/release/v1.29.0/bin/linux/amd64/kubectl" -o /usr/local/bin/kubectl && \
     chmod +x /usr/local/bin/kubectl && \
     rm -rf /var/cache/apk/*
 
