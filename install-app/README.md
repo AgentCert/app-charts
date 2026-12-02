@@ -26,6 +26,11 @@ export IMAGE_TAG=v1.0.0
 make build
 ```
 
+The build downloads Helm v3.14.0 and kubectl v1.29.0 over HTTPS, retrying failed
+downloads up to three times (15-second connection and 180-second transfer timeout
+per attempt). Persistent connection failures require network or proxy access to
+`get.helm.sh` and `dl.k8s.io`; retries do not bypass network restrictions.
+
 ### Pushing to Registry
 
 ```bash

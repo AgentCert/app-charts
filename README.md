@@ -5,10 +5,9 @@
 **Helm charts and installer image for the *system under test* in AgentCert experiments.**
 
 Where [`agent-charts`](../agent-charts) deploys the AI agent, this repository deploys
-the **target application** that the agent monitors and remediates: a microservices stack
-(Sock Shop), full Prometheus/Grafana observability, two MCP servers that expose
-Kubernetes and Prometheus tooling to agents, and optional Litmus chaos experiment
-templates.
+the **target application** that the agent monitors and remediates. It includes Sock Shop,
+Bookinfo, and the OpenTelemetry Demo, with monitoring and MCP tooling configured by
+their charts.
 
 ![Helm](https://img.shields.io/badge/Helm-v3.14-0F1689?style=flat-square&logo=helm)
 ![Kubernetes](https://img.shields.io/badge/Kubernetes-1.29-326CE5?style=flat-square&logo=kubernetes)
@@ -41,13 +40,16 @@ templates.
 ```
 app-charts/
 ├── charts/
-│   └── sock-shop/                       # Single Helm chart, v0.1.0 (appVersion 1.0.0)
+│   ├── applications.chartserviceversion.yaml  # AppHub catalogue metadata
+│   ├── bookinfo/                       # Istio Bookinfo, without a service mesh
+│   ├── otel-demo/                      # OpenTelemetry Demo wrapper chart
+│   └── sock-shop/                      # Sock Shop benchmark chart
 │       ├── Chart.yaml
-│       ├── values.yaml                  # All toggles in one place (no values-<env>.yaml)
+│       ├── values.yaml                  # Sock Shop defaults and feature toggles
 │       └── templates/
 │           ├── namespaces.yaml          # sock-shop, litmus, monitoring
 │           ├── sock-shop/               # 13 Deployments + 13 Services
-│           ├── monitoring/              # Prometheus, Grafana, metrics-server, kube-state-metrics
+│           ├── monitoring/              # Prometheus, Grafana, kube-state-metrics
 │           ├── mcptools/                # kubernetes-mcp-server, prometheus-mcp-server
 │           ├── litmus/                  # chaos-exporter (optional)
 │           └── chaos-experiments/       # catalogue-pod-delete, orders-pod-delete (optional)
@@ -58,7 +60,7 @@ app-charts/
 │   ├── Makefile                         # build / push / install / lint / test
 │   ├── build-install-app.sh             # Builds this image via scripts/build-and-push.sh (--push / --kind-load)
 │   ├── build-and-deploy-app-chart.sh    # Legacy wrapper: builds locally; --push publishes, --deploy loads Minikube
-│   └── README.md                        # Detailed CLI reference (263 lines)
+│   └── README.md                        # CLI reference
 │
 ├── LICENSE
 └── README.md
@@ -66,9 +68,14 @@ app-charts/
 
 ---
 
+The [Bookinfo](charts/bookinfo/README.md) chart vendors Istio's sample services without
+requiring a mesh. The [OpenTelemetry Demo](charts/otel-demo/README.md) chart wraps its
+upstream OCI Helm dependency; run `helm dependency build charts/otel-demo` before a
+direct Helm install. The installer image builds that dependency when packaging charts.
+
 ## The `sock-shop` chart
 
-A single, large Helm chart that brings up the **entire benchmark world**: the target
+The Sock Shop Helm chart brings up the **benchmark world**: the target
 microservices app, the metrics it exports, the dashboards that visualise them, and the
 MCP servers that let an AI agent reason about all of the above. Each piece is gated by
 an `enabled` flag in `values.yaml` — no separate env-specific values files.
@@ -105,8 +112,10 @@ on:
 |---|---|---|
 | Prometheus | `prom/prometheus:v2.25.0` | NodePort `31090`, 360 h retention, kubelet proxy on |
 | Grafana | `grafana/grafana:latest` | NodePort `31687`, pre-loaded Sock Shop dashboard ConfigMap |
-| metrics-server | `registry.k8s.io/metrics-server/metrics-server:v0.7.2` | required for pod-cpu-hog/HPA experiments |
 | kube-state-metrics | `registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.13.0` | required for cluster-state queries |
+
+The ACE platform chart installs the cluster-wide metrics-server; application charts
+do not install a second instance.
 
 ### MCP tooling for agents
 
@@ -215,8 +224,8 @@ docker run --rm \
 
 | | `app-charts` *(this repo)* | [`agent-charts`](../agent-charts) |
 |---|---|---|
-| Deploys | The target application (Sock Shop) + observability + MCP tools | The AI agent(s) under test (flash-agent, k8s-agent) |
-| Namespace | `sock-shop`, `monitoring` | `flash-agent`, `k8s-agent` |
+| Deploys | Target applications (Sock Shop, Bookinfo, OpenTelemetry Demo) + observability + MCP tools | The AI agent under test |
+| Namespace | The selected app namespace and `monitoring` | The selected agent namespace |
 | Role in experiment | System under test | System doing the testing |
 | Installer image | `agentcert/agentcert-install-app` | `agentcert/agentcert-install-agent` |
 

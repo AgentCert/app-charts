@@ -22,12 +22,14 @@ prerequisite. That is out of scope for this chart and tracked separately.
 
 ## Install
 
+From the `app-charts` directory:
+
 ```bash
-helm upgrade --install bookinfo ./bookinfo --namespace book-info --create-namespace
+helm upgrade --install bookinfo ./charts/bookinfo --namespace book-info --create-namespace
 ```
 
 Disable the load generator if needed:
 
 ```bash
-helm upgrade --install bookinfo ./bookinfo --namespace book-info --create-namespace --set bookInfo.loadGenerator.enabled=false
+helm upgrade --install bookinfo ./charts/bookinfo --namespace book-info --create-namespace --set bookInfo.loadGenerator.enabled=false
 ```

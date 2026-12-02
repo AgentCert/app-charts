@@ -31,7 +31,9 @@ arbitrary application OTLP data).
 
 ## Install
 
+From the `app-charts` directory:
+
 ```bash
-helm dependency build ./otel-demo
-helm upgrade --install otel-demo ./otel-demo --namespace otel-demo --create-namespace
+helm dependency build ./charts/otel-demo
+helm upgrade --install otel-demo ./charts/otel-demo --namespace otel-demo --create-namespace
 ```
